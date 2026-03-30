@@ -163,11 +163,22 @@ h1 {
   overflow: hidden;       /* ensure no overflow */
   border: none;
   cursor: pointer;
-  /* animate transform, filter and box-shadow for hover/focus */
+  touch-action: pan-y;    /* allow vertical scrolling while touching images */
+  /* animate transform, filter and box-shadow for hover/focus on non-touch devices */
 }
 
-/* Hover/focus: subtle lift, darken and show a non-layout-shifting dark-red ring */
-.photo:hover,
+/* Hover effects only on devices that support hover (avoids accidental scale while scrolling on touch) */
+@media (hover: hover) and (pointer: fine) {
+  .photo:hover {
+    outline: none;
+    transform: scale(1.05);
+    filter: brightness(1.15);
+    box-shadow: 0 0 0 6px #798cb6;
+    transition: transform 0.25s ease, filter 0.2s ease, box-shadow 0.2s ease;
+  }
+}
+
+/* Keep focus-visible for keyboard users across devices */
 .photo:focus-visible {
   outline: none;
   transform: scale(1.05);
@@ -218,6 +229,34 @@ h1 {
   }
   .grid {
     grid-template-columns: 1fr;
+  }
+  /* smaller header for phones */
+  :root {
+    --header-height: 48px;
+  }
+
+  h1 {
+    font-size: 36px;
+  }
+
+  .subtitle {
+    font-size: 16px;
+  }
+
+  /* smaller footer/header buttons on phones */
+  .footer-button {
+    padding: 8px 12px;
+    font-size: 14px;
+    margin: 6px;
+  }
+
+  .site-header {
+    padding: 6px 20px;
+  }
+
+  /* reduce photo height so images fit better on small screens */
+  .photo {
+    height: 140px;
   }
 }
 

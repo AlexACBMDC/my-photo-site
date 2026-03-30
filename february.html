@@ -140,32 +140,6 @@
   }
 
   photos.forEach(p => {
-    // track if we opened via touch to avoid double-opening (touch -> click)
-    let openedByTouch = false;
-
-    // pointerdown lets us detect touch presses on first tap and open immediately
-    p.addEventListener('pointerdown', (e) => {
-      if (e.pointerType === 'touch') {
-        e.preventDefault();
-        openedByTouch = true;
-        open(p.src, p.alt);
-      }
-    });
-    // fallback for older touch-only browsers
-    p.addEventListener('touchstart', (e) => {
-      openedByTouch = true;
-      open(p.src, p.alt);
-    }, {passive: true});
-
-    p.addEventListener('click', (e)=>{
-      // if we already opened via touch/pointerdown, ignore the subsequent click
-      if (openedByTouch) {
-        openedByTouch = false;
-        return;
-      }
-      open(p.src, p.alt);
-    });
-
     // make images keyboard-focusable
     p.setAttribute('tabindex','0');
     p.addEventListener('keydown', (e)=>{
@@ -173,6 +147,35 @@
         e.preventDefault();
         open(p.src, p.alt);
       }
+    });
+
+    // touch: require tap (no movement) to open
+    let touchStartX = 0, touchStartY = 0, touchMoved = false;
+    p.addEventListener('touchstart', (e) => {
+      const t = e.touches && e.touches[0];
+      if (!t) return;
+      touchStartX = t.clientX; touchStartY = t.clientY; touchMoved = false;
+    }, {passive: true});
+    p.addEventListener('touchmove', (e) => {
+      const t = e.touches && e.touches[0];
+      if (!t) return;
+      if (Math.abs(t.clientX - touchStartX) > 10 || Math.abs(t.clientY - touchStartY) > 10) touchMoved = true;
+    }, {passive: true});
+    p.addEventListener('touchend', (e) => {
+      if (!touchMoved) open(p.src, p.alt);
+    });
+
+    // pointer fallbacks
+    p.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'touch') {
+        touchStartX = e.clientX; touchStartY = e.clientY; touchMoved = false;
+      }
+    });
+    p.addEventListener('pointermove', (e) => {
+      if (e.pointerType === 'touch' && (Math.abs(e.clientX - touchStartX) > 10 || Math.abs(e.clientY - touchStartY) > 10)) touchMoved = true;
+    });
+    p.addEventListener('pointerup', (e) => {
+      if (e.pointerType === 'touch' && !touchMoved) open(p.src, p.alt);
     });
   });
 
